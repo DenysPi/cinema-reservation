@@ -6,7 +6,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 @RestControllerAdvice 
@@ -42,5 +42,11 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleUnexpected(Exception e) {
         log.error("Unexpected error", e);
         return new ErrorResponse("Internal server error");
+    }
+
+    @ExceptionHandler()
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleNotFound(NoResourceFoundException e){
+        return new ErrorResponse("Not found: /" + e.getResourcePath());
     }
 }
