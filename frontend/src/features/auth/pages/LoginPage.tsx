@@ -9,7 +9,7 @@ export default function LoginPage(){
             <h1>Login in</h1>
             <LoginForm/>
             <p>
-                No account? <Link to="register">Register</Link>
+                No account? <Link to="/register">Register</Link>
             </p>
         </div>
     )

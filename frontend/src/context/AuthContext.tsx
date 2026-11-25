@@ -20,8 +20,10 @@ export function AuthProvider(props: {children: ReactNode}){
 
     async function login(request: LoginRequest) {
         const {accessToken} = await authApi.login(request);
-        localStorage.setItem("token", accessToken);
-        setTokenState(accessToken);     
+        
+
+        localStorage.setItem("token",accessToken);
+        setTokenState(accessToken);
     }
 
     function logout(){

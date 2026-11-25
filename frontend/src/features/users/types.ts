@@ -6,3 +6,8 @@ export type User = {
     email: string;
     role: Role
 }
+
+export type UserResponse = {
+    id: number;
+    
+}

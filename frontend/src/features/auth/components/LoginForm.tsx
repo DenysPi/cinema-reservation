@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
 import { TextField } from "../../../shared/ui"
 import { useLogin } from '../hooks/useLogin';
+import Button from '../../../shared/ui/components/Button';
 
 export default function LoginForm(){
 
@@ -29,6 +30,11 @@ export default function LoginForm(){
                 onChange={setPassword}
                 required
             />
+
+            
+            <Button type='submit' disabled={loading}>
+                {loading?"Logging in...": "Log in"}
+            </Button>
 
         </form>
 

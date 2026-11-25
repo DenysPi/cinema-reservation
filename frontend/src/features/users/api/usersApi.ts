@@ -3,5 +3,5 @@ import type { User } from "../types"
 
 
 export const usersApi = {
-    me: () => http<User>("/me"),
+    me: () => http<User>("/users/me"),
 }
