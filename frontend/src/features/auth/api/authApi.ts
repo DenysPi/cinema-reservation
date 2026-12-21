@@ -9,7 +9,7 @@ export const authApi = {
         }),
     
     register: (request: RegisterRequest) =>
-        http<void>('auth/register', {
+        http<void>('/auth/register', {
             method: 'POST',
             body: JSON.stringify(request),
         }),
