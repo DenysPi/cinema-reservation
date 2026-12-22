@@ -12,6 +12,7 @@ import com.tonnom.cinema.hall.model.Hall;
 import com.tonnom.cinema.hall.model.Seat;
 import com.tonnom.cinema.hall.repository.HallRepository;
 import com.tonnom.cinema.hall.repository.SeatRepository;
+import com.tonnom.cinema.integration.TmdbMovieCatalog;
 import com.tonnom.cinema.movie.model.Movie;
 import com.tonnom.cinema.movie.repository.MovieRepository;
 
@@ -29,6 +30,9 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j 
 public class DataSeeder implements CommandLineRunner {
 
+
+    private final TmdbMovieCatalog movieCatalog;
+
     private final MovieRepository movieRepository;
     private final ScreeningRepository screeningRepository;
     private final UserRepository userRepository;
@@ -45,71 +49,10 @@ public class DataSeeder implements CommandLineRunner {
             return ;
         }
         
+        List<Movie> movies = movieCatalog.loadMovies();
+        List<Hall> halls = seedHalls();
+        seedScreenings(movies, halls);
         
-        Movie dune = movieRepository.save(
-            Movie.builder()
-                    .title("Dune")
-                    .duration(155)
-                    .build());
-        Movie inception = movieRepository.save(
-            Movie.builder()
-                    .title("Inception")
-                    .duration(55)
-                    .build());
-        
-        Movie spiderMan = movieRepository.save(
-            Movie.builder()
-                    .title("Spider Man 1")
-                    .duration(125)
-                    .build());
-
-        Hall hall = hallRepository.save(Hall.builder()
-                .name("Salle 1")
-                .rowCount(10)
-                .seatsPerRow(12)
-                .build());
-        
-
-        List<Seat> seats = new ArrayList<>();
-        for (int row = 0; row < hall.getRowCount(); row++) {
-            String label = String.valueOf((char) ('A' + row));
-            for (int number = 1; number <= hall.getSeatsPerRow(); number++) {
-                seats.add(Seat.builder()
-                        .hall(hall)
-                        .rowLabel(label)
-                        .seatNumber(number)
-                        .build());
-            }
-        }
-
-        seatRepository.saveAll(seats);
-
-
-        LocalDateTime tomorrow = LocalDateTime.now().plusDays(1)
-                .withMinute(0).withSecond(0).withNano(0);
-        
-        screeningRepository.save(Screening.builder()
-                .movie(dune)
-                .hall(hall)
-                .startTime(tomorrow.withHour(14))
-                .price(9)
-                .build());
-
-        screeningRepository.save(Screening.builder()
-                .movie(inception)
-                .hall(hall)
-                .startTime(tomorrow.withHour(17).withMinute(30))
-                .price(10)
-                .build());
-
-        screeningRepository.save(Screening.builder()
-                .movie(spiderMan)
-                .hall(hall)
-                .startTime(tomorrow.withHour(21))
-                .price(11)
-                .build());
-
-
         String hash = passwordEncoder.encode("password_1234");
 
 
@@ -124,5 +67,62 @@ public class DataSeeder implements CommandLineRunner {
         }
         userRepository.saveAll(users);
         log.info("Data inserted");
+    }
+    
+
+    private List<Hall> seedHalls(){
+        return List.of(
+            createHall("Hall 1", 10, 12),
+            createHall("Hall 2", 8, 10),
+            createHall("Hall 3", 12, 12)
+            
+        );
+    }
+    private Hall createHall(String name, int rows, int seatsPerRow){
+        Hall hall = hallRepository.save(Hall.builder()
+                .name(name)
+                .rowCount(rows)
+                .seatsPerRow(seatsPerRow)
+                .build());
+
+        List<Seat> seats = new ArrayList<>();
+        for (int row = 0; row < rows; row++) {
+            String label = String.valueOf((char) ('A' + row));
+            for (int number = 1; number <= seatsPerRow; number++) {
+                seats.add(Seat.builder()
+                        .hall(hall)
+                        .rowLabel(label)
+                        .seatNumber(number)
+                        .build());
+            }
+        }
+        seatRepository.saveAll(seats);
+        return hall;
+        
+        
+    }
+    private void seedScreenings(List<Movie> movies, List<Hall> halls){
+        if (movies.isEmpty()) return ;
+
+        List<Screening> screenings = new ArrayList<>();
+        int next = 0;
+        for (int day = 0; day < 7; day++){
+            LocalDateTime start = LocalDateTime.now().plusDays(day);
+            for (Hall hall: halls){
+                Movie movie = movies.get(next%movies.size());
+                screenings.add(createScreening(movie, hall, start));
+                next++;
+            }
+        }
+    }
+
+    private Screening createScreening(Movie movie, Hall hall, LocalDateTime start){
+        return Screening.builder()
+            .movie(movie) 
+            .hall(hall)
+            .startTime(start)
+            .endTime(start.plusMinutes(movie.getDuration()))
+            .price(15)    
+            .build();
     }
 }

@@ -1,6 +1,5 @@
 package com.tonnom.cinema.user.service;
 
-import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties.Jwt;
 import org.springframework.stereotype.Service;
 
 import com.tonnom.cinema.common.exception.NotFoundException;
